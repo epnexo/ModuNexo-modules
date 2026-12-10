@@ -15,12 +15,12 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 function Header({ children }: { children?: ReactNode }) {
   return (
-    <header className="page-bar">
+    <header className="page-header page-bar">
       <div className="page-bar-text">
         <h1>AI usage</h1>
         <p>What the AI coding CLIs on your machines consumed and did. Days are UTC. Open a tool for everything about it.</p>
       </div>
-      {children === undefined ? null : <div className="page-bar-tools">{children}</div>}
+      {children === undefined ? null : <div className="page-header-tools">{children}</div>}
     </header>
   );
 }

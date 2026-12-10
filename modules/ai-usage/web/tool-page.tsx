@@ -43,11 +43,11 @@ export default async function ToolUsagePage({ params, searchParams }: { params: 
 
   return (
     <div className={`au ${styles.get(slug)?.className ?? "au-t0"}`}>
-      <header className="page-bar">
+      <header className="page-header page-bar">
         <div className="page-bar-text">
           <p>Days are UTC.</p>
         </div>
-        <div className="page-bar-tools">
+        <div className="page-header-tools">
           <PeriodBar filters={filters} path={path} />
         </div>
       </header>

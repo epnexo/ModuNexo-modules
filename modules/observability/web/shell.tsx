@@ -4,7 +4,7 @@ import type { HostStatus } from "../lib/queries.ts";
 /** The title bar every Observability page starts with. */
 export function Bar({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
   return (
-    <header className="obs-bar">
+    <header className="page-header obs-bar">
       <div>
         <h1>{title}</h1>
         {subtitle === undefined ? null : <p className="obs-sub">{subtitle}</p>}

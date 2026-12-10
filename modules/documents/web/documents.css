@@ -6,11 +6,6 @@
 /* In the module layer: the platform's order puts it after its components and utilities, and before what a company or a person customizes. */
 @layer module {
 .dc-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
   padding: 1.5rem 1.5rem 1rem;
   border-bottom: 1px solid var(--border);
 }

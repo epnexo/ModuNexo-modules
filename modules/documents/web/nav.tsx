@@ -13,7 +13,7 @@ const SECTIONS: { id: Section; label: string; href: string }[] = [
 export function PageBar({ title, description, current, actions }: { title: string; description?: ReactNode; current: Section; actions?: ReactNode }) {
   return (
     <>
-    <header className="dc-bar">
+    <header className="page-header dc-bar">
       <div className="dc-bar-text">
         <h1>{title}</h1>
         {description ? <p>{description}</p> : null}

@@ -8,14 +8,6 @@
   --obs-tone: var(--accent);
 }
 
-.obs-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--card-gap);
-}
-
 .obs-bar h1 {
   margin: 0;
   font-size: 1.5rem;

@@ -102,15 +102,6 @@
   color: var(--ink-title);
 }
 
-.au .page-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  padding: 12px 0;
-}
-
 .au .page-bar-text {
   display: flex;
   flex-direction: column;
@@ -122,13 +113,6 @@
   margin: 0;
   color: var(--ink-muted);
   font-size: var(--text-small);
-}
-
-.au .page-bar-tools {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px 16px;
 }
 
 .au .page-body {
