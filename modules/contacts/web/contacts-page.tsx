@@ -1,5 +1,8 @@
 import { getContact, listContacts, type ContactRow } from "../lib/contacts.ts";
 import { leadsOfContact, type ContactLead } from "../lib/pipeline.ts";
+import { loadSummary } from "../lib/summary.ts";
+import ContactsKpis from "./contacts-kpis.tsx";
+import ContactsTable from "./contacts-table.tsx";
 import { BUTTON, BUTTON_DANGER, BUTTON_QUIET, INPUT, money, when } from "./ui.ts";
 
 export const metadata = { title: "Contacts" };
@@ -85,42 +88,37 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
   const { q, c } = await searchParams;
   const search = typeof q === "string" ? q : "";
   const asked = typeof c === "string" && /^\d{1,15}$/.test(c) ? Number(c) : null;
-  const rows = await listContacts(search);
+  const [rows, summary] = await Promise.all([listContacts(search), loadSummary()]);
   const selected = asked === null ? null : await getContact(asked);
   const leads = selected === null ? [] : await leadsOfContact(selected.id);
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold tracking-tight">Contacts</h1>
-      <div className="grid gap-4 md:grid-cols-[20rem_1fr]">
-        <div className="flex flex-col gap-3">
-          <form method="get" action="/contacts" role="search" className="flex gap-2">
-            <input name="q" type="search" defaultValue={search} placeholder="Search" aria-label="Search contacts" className={`min-w-0 flex-1 ${INPUT}`} />
-            <button type="submit" className={BUTTON_QUIET}>
-              Search
-            </button>
-          </form>
-          <details className="card p-3">
+    <div className="flex flex-col gap-6">
+      <header className="page-header">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Contacts</h1>
+          <p className="text-muted">People and companies your team keeps in touch with.</p>
+        </div>
+        <form method="get" action="/contacts" role="search" className="page-header-tools">
+          <input name="q" type="search" defaultValue={search} placeholder="Search" aria-label="Search contacts" className={`w-56 ${INPUT}`} />
+          <button type="submit" className={BUTTON_QUIET}>
+            Search
+          </button>
+        </form>
+      </header>
+      <ContactsKpis summary={summary} />
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="flex min-w-0 flex-col gap-3">
+          <details className="card card-raised p-3">
             <summary className="cursor-pointer text-sm font-medium">Add a contact</summary>
             <div className="pt-3">
               <ContactForm />
             </div>
           </details>
-          <nav aria-label="Contacts" className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
-            {rows.length === 0 ? (
-              <p className="p-4 text-sm text-muted">{search === "" ? "No contact yet. Add the first one with the form above." : "No contact matches that search."}</p>
-            ) : (
-              rows.map((row) => (
-                <a key={row.id} href={`/contacts?c=${row.id}`} aria-current={selected?.id === row.id ? "page" : undefined} className={`flex flex-col gap-1 px-4 py-3 text-sm transition-colors duration-150 hover:bg-accent-soft ${selected?.id === row.id ? "bg-accent-soft" : ""}`}>
-                  <span className="truncate font-medium">{row.name}</span>
-                  <span className="truncate text-muted">{row.email ?? row.phone ?? row.identity ?? ""}</span>
-                </a>
-              ))
-            )}
-          </nav>
+          <ContactsTable rows={rows} selectedId={selected?.id ?? null} search={search} />
         </div>
 
-        <section aria-label="Contact" className="flex min-h-64 flex-col gap-4 card">
+        <section aria-label="Contact" className="card card-raised flex min-h-64 flex-col gap-4">
           {selected === null ? (
             <p className="text-sm text-muted">{asked === null ? "Select a contact." : "That contact does not exist."}</p>
           ) : (
