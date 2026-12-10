@@ -44,7 +44,7 @@ describe("the contacts table", () => {
     const html = renderToStaticMarkup(createElement(ContactsTable, { rows, selectedId: 9, search: "" }));
     assert.match(html, /href="\/contacts\?c=9"[^>]*aria-current="page"/);
     assert.doesNotMatch(html, /href="\/contacts\?c=7"[^>]*aria-current/);
-    assert.match(html, />LM</);
+    assert.match(html, /<span class="avatar" aria-hidden="true">LM<\/span>/);
     assert.match(html, />JR</);
   });
 

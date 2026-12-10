@@ -16,7 +16,7 @@ export default function ContactsTable({ rows, selectedId, search }: { rows: Cont
     return <p className="card card-raised text-sm text-muted">{search === "" ? "No contact yet. Add the first one with the form above." : "No contact matches that search."}</p>;
   }
   return (
-    <div className="card card-raised p-0">
+    <div className="card card-raised">
       <div className="table-scroll">
         <table className="data-table">
           <caption className="sr-only">Contacts</caption>
@@ -32,7 +32,7 @@ export default function ContactsTable({ rows, selectedId, search }: { rows: Cont
             {rows.map((row) => (
               <tr key={row.id}>
                 <th scope="row">
-                  <span className="mr-2.5 inline-grid size-8 place-items-center rounded-full bg-accent-soft align-middle text-xs font-bold text-accent-soft-foreground" aria-hidden="true">
+                  <span className="avatar" aria-hidden="true">
                     {monogram(row.name)}
                   </span>
                   <a href={`/contacts?c=${row.id}`} aria-current={selectedId === row.id ? "page" : undefined} className="font-medium text-accent underline-offset-4 hover:underline">

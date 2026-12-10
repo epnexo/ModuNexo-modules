@@ -107,8 +107,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
         </form>
       </header>
       <ContactsKpis summary={summary} />
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="flex min-w-0 flex-col gap-3">
+      <div className="grid items-start gap-4 lg:grid-cols-3">
+        <div className="flex min-w-0 flex-col gap-3 lg:col-span-2">
           <details className="card card-raised p-3">
             <summary className="cursor-pointer text-sm font-medium">Add a contact</summary>
             <div className="pt-3">
