@@ -266,6 +266,21 @@ export interface EventRow {
   message: string;
 }
 
+export interface FleetEventRow extends EventRow {
+  hostName: string;
+}
+
+/** The latest warnings and errors reported by any collector, newest first, with the host that reported each. */
+export async function loadFleetEvents(limit = 8): Promise<FleetEventRow[]> {
+  const { rows } = await getDb("observability").query<{ host_name: string; occurred_at: Date; level: "warning" | "error"; unit: string; message: string }>(
+    `select c.host_name, e.occurred_at, e.level, e.unit, e.message
+       from collector_events e join collectors c on c.id = e.collector_id
+      order by e.occurred_at desc limit $1`,
+    [limit],
+  );
+  return rows.map((row) => ({ hostName: row.host_name, occurredAt: row.occurred_at, level: row.level, unit: row.unit, message: row.message }));
+}
+
 /** The latest warnings and errors a collector reported about its own host (empty for collectors that send none). */
 export async function loadEvents(collectorId: number, limit = 20): Promise<EventRow[]> {
   const { rows } = await getDb("observability").query<{ occurred_at: Date; level: "warning" | "error"; unit: string; message: string }>("select occurred_at, level, unit, message from collector_events where collector_id = $1 order by occurred_at desc limit $2", [collectorId, limit]);

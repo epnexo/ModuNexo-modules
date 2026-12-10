@@ -3,7 +3,8 @@ import { describe, it } from "node:test";
 import { createElement, type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { formatDuration, formatMetric } from "../../modules/observability/lib/format.ts";
-import type { AlertRow, FleetRow, GuestRow, GuestSession, RuleRow } from "../../modules/observability/lib/queries.ts";
+import type { AlertRow, FleetEventRow, FleetRow, GuestRow, GuestSession, RuleRow } from "../../modules/observability/lib/queries.ts";
+import RecentEvents from "../../modules/observability/web/recent-events.tsx";
 import AlertsView from "../../modules/observability/web/alerts-view.tsx";
 import FleetView from "../../modules/observability/web/fleet-view.tsx";
 import LiveRefresh from "../../modules/observability/web/live-refresh.tsx";
@@ -227,5 +228,40 @@ describe("the live page", () => {
     assert.match(withTrend, /<svg class="obs-spark"[^>]*role="img"[^>]*aria-label="CPU, last hour"/);
     assert.match(withTrend, /<polyline points="0,/);
     assert.doesNotMatch(render(FleetView, { fleet: [host({ hostName: "pi", metrics: { cpuPercent: 12 }, trend: [] })], now }), /obs-spark/);
+  });
+});
+
+describe("the recent events of the fleet", () => {
+  const events: FleetEventRow[] = [
+    { hostName: "pi", occurredAt: new Date(now - 5 * 60_000), level: "error", unit: "sshd.service", message: "Failed password for root" },
+    { hostName: "vps-home", occurredAt: new Date(now - 90 * 60_000), level: "warning", unit: "docker.service", message: "Container restarted" },
+  ];
+
+  it("lists each event with its host, unit and message, and marks the level with a badge", () => {
+    const html = render(RecentEvents, { events, now });
+    assert.match(html, /Recent events/);
+    assert.match(html, /class="data-table"/);
+    assert.match(html, /<th scope="row">pi<\/th>/);
+    assert.match(html, /sshd\.service/);
+    assert.match(html, /Failed password for root/);
+    assert.match(html, /badge badge-danger[^>]*>error</);
+    assert.match(html, /badge badge-warning[^>]*>warning</);
+  });
+
+  it("says how long ago each event happened, with the exact time on hover", () => {
+    const html = render(RecentEvents, { events, now });
+    assert.match(html, /5 min ago/);
+    assert.match(html, /1 h ago/);
+    assert.match(html, /title="2026-11-13 11:55 UTC"/);
+  });
+
+  it("shows nothing when no collector reported an event", () => {
+    assert.equal(render(RecentEvents, { events: [], now }), "");
+  });
+
+  it("appears under the hosts on the fleet page when there are events", () => {
+    const withEvents = render(FleetView, { fleet: [host({ hostName: "pi" })], now, events });
+    assert.match(withEvents, /Recent events/);
+    assert.doesNotMatch(render(FleetView, { fleet: [host({ hostName: "pi" })], now }), /Recent events/);
   });
 });

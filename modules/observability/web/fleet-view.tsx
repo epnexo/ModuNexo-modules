@@ -1,8 +1,9 @@
 import { ago, formatMetric, metricLabel, toneOf } from "../lib/format.ts";
-import type { FleetRow } from "../lib/queries.ts";
+import type { FleetEventRow, FleetRow } from "../lib/queries.ts";
 import { sparkPoints } from "../lib/spark.ts";
 import LiveRefresh from "./live-refresh.tsx";
 import { FleetKpi, type KpiTone } from "./fleet-kpis.tsx";
+import RecentEvents from "./recent-events.tsx";
 import { Bar, StatusBadge, SubNav, withVar } from "./shell.tsx";
 
 const GAUGES = ["cpuPercent", "memUsedPercent", "diskUsedPercent"] as const;
@@ -40,7 +41,7 @@ function HostCard({ host, now, index }: { host: FleetRow; now: number; index: nu
   );
 }
 
-export default function FleetView({ fleet, now }: { fleet: FleetRow[]; now: number }) {
+export default function FleetView({ fleet, now, events = [] }: { fleet: FleetRow[]; now: number; events?: FleetEventRow[] }) {
   const online = fleet.filter((host) => host.status === "online").length;
   const firing = fleet.reduce((total, host) => total + host.firing, 0);
   const worst = (metric: string) => fleet.reduce<number | null>((max, host) => (host.metrics[metric] === undefined ? max : Math.max(max ?? 0, host.metrics[metric]!)), null);
@@ -68,6 +69,7 @@ export default function FleetView({ fleet, now }: { fleet: FleetRow[]; now: numb
           <div className="obs-hosts">{fleet.map((host, index) => <HostCard key={host.id} host={host} now={now} index={index} />)}</div>
         )}
       </section>
+      <RecentEvents events={events} now={now} />
     </>
   );
 }

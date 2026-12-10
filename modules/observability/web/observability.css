@@ -427,4 +427,21 @@
 .obs-kpi-text {
   min-width: 0;
 }
+
+.obs-events {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.obs-events h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.obs-event-unit {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
 }
