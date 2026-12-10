@@ -131,6 +131,29 @@ function Pi() {
   );
 }
 
+function GentleAi() {
+  return (
+    <Frame slug="gentle-ai">
+      <defs>
+        <linearGradient id="au-g-ga" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5fd0c0" />
+          <stop offset="1" stopColor="#1f8f84" />
+        </linearGradient>
+      </defs>
+      <circle className="au-m-dot" cx="80" cy="14" r="4" fill="#5fd0c0" />
+      <rect x="52" y="30" width="56" height="10" rx="2" fill="#1b2a33" />
+      <rect x="62" y="12" width="36" height="22" rx="3" fill="#1b2a33" />
+      <rect x="62" y="26" width="36" height="5" fill="#5fd0c0" />
+      <rect x="38" y="44" width="84" height="76" rx="16" fill="url(#au-g-ga)" />
+      <rect x="38" y="44" width="84" height="8" rx="4" fill="#ffffff" opacity="0.25" />
+      <rect x="56" y="68" width="10" height="18" rx="3" fill="#0f2a2a" />
+      <rect x="94" y="68" width="10" height="18" rx="3" fill="#0f2a2a" />
+      <path d="M64 100 Q80 112 96 100" fill="none" stroke="#0f2a2a" strokeWidth="5" strokeLinecap="round" />
+      <path d="M68 128 L80 122 L92 128 L92 142 L80 136 L68 142 Z" fill="#1b2a33" />
+    </Frame>
+  );
+}
+
 /** A tool the module has no illustration for: a neutral block with two eyes. */
 function Generic() {
   return (
@@ -149,7 +172,7 @@ function Generic() {
   );
 }
 
-const MASCOTS: Record<string, () => ReactNode> = { "claude-code": ClaudeCode, codex: Codex, opencode: OpenCode, pi: Pi };
+const MASCOTS: Record<string, () => ReactNode> = { "claude-code": ClaudeCode, codex: Codex, opencode: OpenCode, pi: Pi, "gentle-ai": GentleAi };
 
 /** The mascot of a tool, or the neutral one when the module has none for it. */
 export function Mascot({ slug }: { slug: string }) {

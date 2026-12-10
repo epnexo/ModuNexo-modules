@@ -1,12 +1,13 @@
 import { parseArgs } from "node:util";
 
-export const TOOLS = ["claude-code", "codex", "pi", "opencode"] as const;
+export const TOOLS = ["claude-code", "codex", "pi", "opencode", "gentle-ai"] as const;
 
 export interface IngestArgs {
   tool: string | undefined;
   claudeDir: string | undefined;
   codexDir: string | undefined;
   piDir: string | undefined;
+  gentleAiDir: string | undefined;
   opencodeDir: string | undefined;
   /** The platform address: when set, usage is sent to it instead of written to a database. */
   url: string | undefined;
@@ -28,6 +29,7 @@ export function parseIngestArgs(argv: string[], env: Record<string, string | und
       "claude-dir": { type: "string" },
       "codex-dir": { type: "string" },
       "pi-dir": { type: "string" },
+      "gentle-ai-dir": { type: "string" },
       "opencode-dir": { type: "string" },
       url: { type: "string" },
       "state-file": { type: "string" },
@@ -46,6 +48,7 @@ export function parseIngestArgs(argv: string[], env: Record<string, string | und
     claudeDir: values["claude-dir"] ?? env.AI_USAGE_CLAUDE_DIR,
     codexDir: values["codex-dir"] ?? env.AI_USAGE_CODEX_DIR,
     piDir: values["pi-dir"] ?? env.AI_USAGE_PI_DIR,
+    gentleAiDir: values["gentle-ai-dir"] ?? env.AI_USAGE_GENTLE_AI_DIR,
     opencodeDir: values["opencode-dir"] ?? env.AI_USAGE_OPENCODE_DIR,
     url: values.url ?? env.AI_USAGE_URL,
     stateFile: values["state-file"] ?? env.AI_USAGE_STATE_FILE,
@@ -70,7 +73,7 @@ Where to put it (pick one):
 
 What to read:
   --tool <name>          One of ${TOOLS.join(", ")}. Default: all.
-  --claude-dir, --codex-dir, --pi-dir, --opencode-dir <path>
+  --claude-dir, --codex-dir, --pi-dir, --opencode-dir, --gentle-ai-dir <path>
                          Where a tool keeps its logs (or AI_USAGE_<TOOL>_DIR). Default: its folder in your home.
 
 Other:

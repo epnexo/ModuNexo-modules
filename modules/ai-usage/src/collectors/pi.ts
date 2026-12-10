@@ -5,6 +5,9 @@ import { asRecord, asString, cleanName, counter, findFiles, parseDate, parseObje
 export interface PiOptions {
   /** Directory with the session logs, normally `~/.pi/agent/sessions`. */
   root: string;
+  /** Another tool that writes pi-format logs (Gentle Shell) reuses this reader under its own id and name. */
+  toolId?: string;
+  toolName?: string;
 }
 
 /** What must survive between two reads of the same session file. */
@@ -40,8 +43,8 @@ const EMPTY_STATE: PiState = { fileSessionId: null, projectLabel: null, startedA
  */
 export function createPiCollector(options: PiOptions): Collector {
   return {
-    toolId: "pi",
-    toolName: "Pi",
+    toolId: options.toolId ?? "pi",
+    toolName: options.toolName ?? "Pi",
     discover: () => findFiles(options.root, (name) => name.endsWith(".jsonl")),
     parse: (file, from) => parsePiFile(options.root, file, from),
   };

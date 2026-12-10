@@ -44,7 +44,7 @@ async function main(): Promise<void> {
     await runSetup({ path: configPath, prompter: terminalPrompter(), current: { ...loadConfig(configPath), ...(args.url !== undefined ? { url: args.url } : {}) }, log: (line) => console.log(line) });
     return;
   }
-  const collectors = createCollectors({ claudeDir: args.claudeDir, codexDir: args.codexDir, piDir: args.piDir, opencodeDir: args.opencodeDir }).filter((c) => !args.tool || c.toolId === args.tool);
+  const collectors = createCollectors({ claudeDir: args.claudeDir, codexDir: args.codexDir, piDir: args.piDir, opencodeDir: args.opencodeDir, gentleAiDir: args.gentleAiDir }).filter((c) => !args.tool || c.toolId === args.tool);
   if (args.dryRun) return dryRun(collectors);
   const sending = resolveSending(args, process.env, loadConfig(configPath));
   if (sending.url !== undefined) {

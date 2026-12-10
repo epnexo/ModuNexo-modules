@@ -19,6 +19,7 @@ export const KNOWN_TOOLS: ToolProfile[] = [
   { slug: "codex", name: "Codex", tagline: "OpenAI's coding agent", skills: "estimated", known: true },
   { slug: "opencode", name: "OpenCode", tagline: "Open source coding agent", skills: "exact", known: true },
   { slug: "pi", name: "Pi", tagline: "Minimal coding agent", skills: "estimated", known: true },
+  { slug: "gentle-ai", name: "Gentle AI", tagline: "Orchestrated coding agent", skills: "estimated", known: true },
 ];
 
 /** The profile of a tool. The name the collector stored wins over the built-in one. */

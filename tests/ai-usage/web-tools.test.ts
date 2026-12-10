@@ -4,12 +4,13 @@ import { failureRate, KNOWN_TOOLS, mergeSkills, overviewTools, profileOf, toolPa
 import { withFilters } from "../../modules/ai-usage/web/filters.ts";
 
 describe("tool profiles", () => {
-  it("knows the four CLIs, each with a name and how its skills are found", () => {
+  it("knows the five CLIs, each with a name and how its skills are found", () => {
     assert.deepEqual(KNOWN_TOOLS.map((t) => [t.slug, t.name, t.skills]), [
       ["claude-code", "Claude Code", "exact"],
       ["codex", "Codex", "estimated"],
       ["opencode", "OpenCode", "exact"],
       ["pi", "Pi", "estimated"],
+      ["gentle-ai", "Gentle AI", "estimated"],
     ]);
   });
 
@@ -19,13 +20,13 @@ describe("tool profiles", () => {
     assert.equal(profileOf("codex", "Whatever").name, "Whatever", "the name stored by the collector wins");
   });
 
-  it("lists the four CLIs first even when nothing was sent for some, then any other stored tool", () => {
+  it("lists the five CLIs first even when nothing was sent for some, then any other stored tool", () => {
     const tools = overviewTools([
       { slug: "codex", name: "Codex" },
       { slug: "zed", name: "Zed" },
       { slug: "claude-code", name: "Claude Code" },
     ]);
-    assert.deepEqual(tools.map((t) => t.slug), ["claude-code", "codex", "opencode", "pi", "zed"]);
+    assert.deepEqual(tools.map((t) => t.slug), ["claude-code", "codex", "opencode", "pi", "gentle-ai", "zed"]);
     assert.equal(tools.find((t) => t.slug === "pi")!.name, "Pi");
   });
 });
@@ -83,7 +84,7 @@ describe("tool tabs", () => {
 
   it("lists the overview first and then every tool, marking the page you are on", () => {
     const onOverview = toolTabs(tools, null, "30d");
-    assert.deepEqual(onOverview.map((t) => [t.label, t.current]), [["Overview", true], ["Claude Code", false], ["Codex", false], ["OpenCode", false], ["Pi", false], ["Zed", false]]);
+    assert.deepEqual(onOverview.map((t) => [t.label, t.current]), [["Overview", true], ["Claude Code", false], ["Codex", false], ["OpenCode", false], ["Pi", false], ["Gentle AI", false], ["Zed", false]]);
     const onCodex = toolTabs(tools, "codex", "30d");
     assert.deepEqual(onCodex.filter((t) => t.current).map((t) => t.label), ["Codex"]);
   });
