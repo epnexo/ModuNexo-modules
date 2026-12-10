@@ -42,53 +42,81 @@ export interface ToolCardData {
   received: Date | undefined;
 }
 
-/** One card per CLI: its mascot, a few numbers, and a link to its page. A CLI nothing was sent for is still listed. */
+/** One card per CLI: its mascot, name, requests and tokens, whether it is sending now, and a link to its page. A CLI nothing was sent for is still listed. */
 export function ToolCards({ cards, period, styles, now }: { cards: ToolCardData[]; period: Period; styles: Map<string, ToolStyle>; now: Date }) {
   return (
     <section className="au-cards" aria-label="AI tools">
-      {cards.map(({ tool, tokens, activity, received }) => {
+      {cards.map(({ tool, tokens, received }) => {
         const profile = profileOf(tool.slug, tool.name);
         const style = styleOf(styles, tool.slug);
         const status = uploadStatus(received, now);
         const hasData = tokens !== undefined && (tokens.totalTokens > 0 || tokens.sessions > 0);
         return (
           <Link key={tool.slug} href={toolPageHref(tool.slug, period)} data-tool={tool.slug} className={`au-card ${style.className} ${hasData ? "" : "au-card-idle"}`}>
-            <span className="au-card-stage">
-              <Mascot slug={tool.slug} />
-            </span>
-            <span className="au-card-name">{profile.name}</span>
-            {profile.tagline === "" ? null : <span className="au-card-tagline">{profile.tagline}</span>}
-            <span className="au-card-status">
-              <span className={`status-dot${status.tone === "on" ? " status-dot-on" : status.tone === "warn" ? " status-dot-warn" : ""}`} aria-hidden="true" />
-              {status.label}
-              {received === undefined ? null : <span className="muted"> · uploaded {formatAgo(received, now)}</span>}
+            <span className="au-card-head">
+              <span className="au-card-stage">
+                <Mascot slug={tool.slug} />
+              </span>
+              <span className="au-card-id">
+                <span className="au-card-name">{profile.name}</span>
+                {profile.tagline === "" ? null : <span className="au-card-tagline">{profile.tagline}</span>}
+              </span>
             </span>
             {hasData ? (
               <dl className="au-card-stats">
                 <div>
+                  <dt>Requests</dt>
+                  <dd className="num">{formatCount(tokens!.requests)}</dd>
+                </div>
+                <div>
                   <dt>Tokens</dt>
                   <dd className="num">{formatCompact(tokens!.totalTokens)}</dd>
-                </div>
-                <div>
-                  <dt>Sessions</dt>
-                  <dd className="num">{formatCount(tokens!.sessions)}</dd>
-                </div>
-                <div>
-                  <dt>Prompts</dt>
-                  <dd className="num">{activity === undefined ? NOT_AVAILABLE : formatCount(activity.prompts)}</dd>
-                </div>
-                <div>
-                  <dt>Tool calls</dt>
-                  <dd className="num">{activity === undefined ? NOT_AVAILABLE : formatCompact(activity.toolCalls)}</dd>
                 </div>
               </dl>
             ) : (
               <span className="au-card-empty">No data in this period</span>
             )}
-            <span className="au-card-foot muted">{activity?.lastActiveAt ? `Last active ${formatUtcMinute(activity.lastActiveAt)} UTC` : "Open"}</span>
+            <span className="au-card-foot">
+              <span className="au-card-status">
+                <span className={`status-dot${status.tone === "on" ? " status-dot-on" : status.tone === "warn" ? " status-dot-warn" : ""}`} aria-hidden="true" />
+                {status.label}
+              </span>
+              {received === undefined ? null : <span className="muted">Uploaded {formatAgo(received, now)}</span>}
+            </span>
           </Link>
         );
       })}
+    </section>
+  );
+}
+
+/** When each CLI last uploaded, newest first, with a live dot for the ones sending now. */
+export function LastUploads({ cards, now }: { cards: ToolCardData[]; now: Date }) {
+  const sent = cards.filter((card) => card.received !== undefined).sort((a, b) => b.received!.getTime() - a.received!.getTime());
+  return (
+    <section className="au-uploads card card-raised" aria-labelledby="au-uploads-heading">
+      <h2 id="au-uploads-heading">Last uploads</h2>
+      {sent.length === 0 ? (
+        <p className="muted">No data received yet.</p>
+      ) : (
+        <ul className="au-uploads-list">
+          {sent.map(({ tool, received }) => {
+            const status = uploadStatus(received, now);
+            return (
+              <li key={tool.slug}>
+                <span className="au-uploads-name">
+                  <span className={`status-dot${status.tone === "on" ? " status-dot-on" : status.tone === "warn" ? " status-dot-warn" : ""}`} aria-hidden="true" />
+                  {profileOf(tool.slug, tool.name).name}
+                </span>
+                <time className="muted" dateTime={received!.toISOString()} title={`${formatUtcMinute(received!)} UTC`}>
+                  {formatAgo(received!, now)}
+                </time>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <p className="muted au-uploads-note">Live means an upload in the last five minutes.</p>
     </section>
   );
 }

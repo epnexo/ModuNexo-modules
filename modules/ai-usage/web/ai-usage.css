@@ -646,18 +646,30 @@
   outline-offset: 2px;
 }
 
+.au-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px;
+}
+
 .au-card-stage {
   display: grid;
   place-items: center;
-  height: 172px;
-  margin-bottom: 6px;
-  background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--mascot) 18%, transparent), transparent 70%), color-mix(in srgb, var(--mascot) 7%, var(--portlet-body));
-  border-radius: 6px;
+  flex: none;
+  width: 52px;
+  height: 52px;
 }
 
 .au-card-stage .au-mascot {
-  width: 138px;
-  height: 138px;
+  width: 52px;
+  height: 52px;
+}
+
+.au-card-id {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
 }
 
 .au-card-name {
@@ -668,8 +680,7 @@
 }
 
 .au-card-tagline,
-.au-card-empty,
-.au-card-foot {
+.au-card-empty {
   padding: 0 4px;
   font-size: var(--text-small);
   color: var(--ink-muted);
@@ -679,7 +690,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px 12px;
-  margin: 6px 4px 2px;
+  margin: 10px 4px 2px;
 }
 
 .au-card-stats div {
@@ -939,6 +950,96 @@
 }
 
 .au .au-compare-note {
+  margin: 0;
+  font-size: var(--text-small);
+}
+
+.au .au-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-top: 8px;
+  padding: 10px 4px 0;
+  border-top: var(--border-width) solid var(--portlet-border);
+  font-size: var(--text-small);
+}
+
+.au .au-card-foot .muted {
+  font-size: var(--text-small);
+}
+
+.au .au-split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--grid-gap);
+  align-items: start;
+}
+
+@media (max-width: 1000px) {
+  .au .au-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.au .au-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border: var(--border-width) solid var(--portlet-border);
+  border-radius: 99px;
+  background: var(--portlet-body);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+.au .au-kpi-text {
+  min-width: 0;
+}
+
+.au .au-uploads {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.au .au-uploads h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.au .au-uploads-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.au .au-uploads-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: var(--border-width) solid var(--portlet-border);
+  font-size: var(--text-small);
+}
+
+.au .au-uploads-list li:first-child {
+  border-top: 0;
+}
+
+.au .au-uploads-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.au .au-uploads-note {
   margin: 0;
   font-size: var(--text-small);
 }

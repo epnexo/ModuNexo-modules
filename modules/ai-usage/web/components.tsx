@@ -114,7 +114,7 @@ export interface CostView {
   hasPrices: boolean;
 }
 
-function costCard(cost: CostView): { label: string; value: string; sub: string; title?: string } {
+export function costCard(cost: CostView): { label: string; value: string; sub: string; title?: string } {
   if (!cost.hasPrices) return { label: "Est. cost", value: "Not set", sub: "Enter model prices in Settings", title: "No model price has been entered, so no cost can be estimated" };
   const { cost: dollars, pricedTokens, unpricedTokens } = cost.estimate;
   const covered = pricedTokens + unpricedTokens > 0 ? pricedTokens / (pricedTokens + unpricedTokens) : 0;

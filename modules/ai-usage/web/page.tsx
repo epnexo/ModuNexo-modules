@@ -4,10 +4,12 @@ import { redirect } from "next/navigation";
 import { PAGE_PATH, PERIOD_LABELS } from "./filters.ts";
 import { estimateCost } from "./metrics.ts";
 import { loadOverview, type OverviewData } from "./data.ts";
-import { ByToolTable, CumulativeTokens, DailyCharts, EmptyState, Headline, Notice, RecentSessions, UsageHours, toolStyles, type CostView } from "./components.tsx";
+import { ByToolTable, CumulativeTokens, DailyCharts, EmptyState, Notice, RecentSessions, UsageHours, toolStyles, type CostView } from "./components.tsx";
+import { OverviewKpis } from "./overview-kpis.tsx";
 import { ToolCompare } from "./tool-compare.tsx";
-import { LastReceived, PeriodBar, Projects, ToolCards, ToolTabs, TopSkills, TopTools, Unavailable } from "./panels.tsx";
-import { mergeSkills, toolPageHref, toolTabs } from "./tools.ts";
+import { formatAgo, uploadStatus } from "./format.ts";
+import { LastUploads, PeriodBar, Projects, ToolCards, TopSkills, TopTools, Unavailable } from "./panels.tsx";
+import { mergeSkills, toolPageHref } from "./tools.ts";
 import "./ai-usage.css";
 
 export const metadata: Metadata = { title: "AI usage" };
@@ -19,10 +21,23 @@ function Header({ children }: { children?: ReactNode }) {
     <header className="page-header page-bar">
       <div className="page-bar-text">
         <h1>AI usage</h1>
-        <p>What the AI coding CLIs on your machines consumed and did. Days are UTC. Open a tool for everything about it.</p>
+        <p>Requests, tokens and spend across the CLIs on your machines. Days are UTC. Open a tool for everything about it.</p>
       </div>
       {children === undefined ? null : <div className="page-header-tools">{children}</div>}
     </header>
+  );
+}
+
+/** Whether anything is arriving now: Live when the newest upload is under five minutes old, otherwise how long ago it was. */
+function LivePill({ received, now }: { received: Date[]; now: Date }) {
+  if (received.length === 0) return null;
+  const newest = new Date(Math.max(...received.map((moment) => moment.getTime())));
+  const status = uploadStatus(newest, now);
+  return (
+    <span className="au-live" role="status">
+      <span className={`status-dot${status.tone === "on" ? " status-dot-on" : status.tone === "warn" ? " status-dot-warn" : ""}`} aria-hidden="true" />
+      {status.tone === "on" ? "Live" : "Idle"} · updated {formatAgo(newest, now)}
+    </span>
   );
 }
 
@@ -56,10 +71,9 @@ export default async function AiUsagePage({ searchParams }: { searchParams: Sear
     <div className="au">
       <Header>
         <PeriodBar filters={filters} path={PAGE_PATH} />
+        <LivePill received={data.received.map((row) => row.receivedAt)} now={data.now} />
       </Header>
       <div className="page-body">
-        <ToolTabs tabs={toolTabs(tools, null, filters.period)} styles={styles} />
-        <LastReceived received={data.received} tools={tools} now={data.now} />
         {problems.map((problem) => (
           <Notice key={problem} title="Filter ignored">
             {problem}
@@ -73,10 +87,13 @@ export default async function AiUsagePage({ searchParams }: { searchParams: Sear
           </>
         ) : (
           <>
-            <Headline summary={summary} cost={cost} />
+            <OverviewKpis summary={summary} requests={byTool.reduce((sum, row) => sum + row.requests, 0)} cost={cost} />
             <ToolCards cards={cards} period={filters.period} styles={styles} now={data.now} />
             <ToolCompare rows={cards} styles={styles} cost={cost} />
-            <DailyCharts daily={daily} tools={withData.length > 0 ? withData : tools} styles={styles} from={from} to={today} grain={data.grain} filters={filters} path={PAGE_PATH} />
+            <div className="au-split">
+              <DailyCharts daily={daily} tools={withData.length > 0 ? withData : tools} styles={styles} from={from} to={today} grain={data.grain} filters={filters} path={PAGE_PATH} />
+              <LastUploads cards={cards} now={data.now} />
+            </div>
             <div className="au-pair">
               <TopSkills skills={mergeSkills(skills, 10)} />
               <TopTools rows={toolUse} styles={styles} showCli />
