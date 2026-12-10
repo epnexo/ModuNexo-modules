@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { NOT_AVAILABLE, formatCompact, formatAgo, formatCount, formatPercent, formatUtcDay, formatUtcDayShort, formatUtcMinute } from "../../modules/ai-usage/web/format.ts";
+import { NOT_AVAILABLE, formatCompact, formatAgo, formatCount, formatPercent, formatUtcDay, formatUtcDayShort, formatUtcMinute, uploadStatus } from "../../modules/ai-usage/web/format.ts";
 
 describe("formatCompact", () => {
   it("uses three significant digits and trims trailing zeros", () => {
@@ -80,5 +80,25 @@ describe("formatAgo", () => {
   });
   it("never shows a negative age when the clocks differ a little", () => {
     assert.equal(formatAgo(new Date(now.getTime() + 5_000), now), "just now");
+  });
+});
+
+describe("uploadStatus", () => {
+  const now = new Date("2026-12-10T12:00:00Z");
+  const ago = (ms: number) => new Date(now.getTime() - ms);
+
+  it("is Live for an upload in the last five minutes", () => {
+    assert.deepEqual(uploadStatus(ago(30_000), now), { tone: "on", label: "Live" });
+    assert.deepEqual(uploadStatus(ago(4 * 60_000), now), { tone: "on", label: "Live" });
+  });
+
+  it("is Idle from five minutes to two days, and warns after two days", () => {
+    assert.deepEqual(uploadStatus(ago(5 * 60_000), now), { tone: "idle", label: "Idle" });
+    assert.deepEqual(uploadStatus(ago(3 * 3_600_000), now), { tone: "idle", label: "Idle" });
+    assert.deepEqual(uploadStatus(ago(3 * 86_400_000), now), { tone: "warn", label: "No recent upload" });
+  });
+
+  it("says nothing arrived when there is no upload at all", () => {
+    assert.deepEqual(uploadStatus(undefined, now), { tone: "idle", label: "No recent upload" });
   });
 });

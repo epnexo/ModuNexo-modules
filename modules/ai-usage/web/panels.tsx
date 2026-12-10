@@ -3,7 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import { Mascot } from "./mascots.tsx";
 import { HBars, Portlet, ToolName, styleOf, value, type HBarRow, type ToolStyle } from "./components.tsx";
 import { PERIODS, PERIOD_LABELS, withFilters, type Filters, type Period } from "./filters.ts";
-import { NOT_AVAILABLE, formatCompact, formatAgo, formatCount, formatPercent, formatUtcMinute } from "./format.ts";
+import { NOT_AVAILABLE, formatCompact, formatAgo, formatCount, formatPercent, formatUtcMinute, uploadStatus } from "./format.ts";
 import type { ProjectRow, ReceivedRow, ToolActivityRow, ToolInfo, ToolRow, ToolUseRow } from "./queries.ts";
 import { failureRate, profileOf, toolPageHref, type MergedSkill, type TabItem } from "./tools.ts";
 
@@ -38,15 +38,18 @@ export interface ToolCardData {
   tool: ToolInfo;
   tokens: ToolRow | undefined;
   activity: ToolActivityRow | undefined;
+  /** When the CLI last uploaded, from the receipts. */
+  received: Date | undefined;
 }
 
 /** One card per CLI: its mascot, a few numbers, and a link to its page. A CLI nothing was sent for is still listed. */
-export function ToolCards({ cards, period, styles }: { cards: ToolCardData[]; period: Period; styles: Map<string, ToolStyle> }) {
+export function ToolCards({ cards, period, styles, now }: { cards: ToolCardData[]; period: Period; styles: Map<string, ToolStyle>; now: Date }) {
   return (
     <section className="au-cards" aria-label="AI tools">
-      {cards.map(({ tool, tokens, activity }) => {
+      {cards.map(({ tool, tokens, activity, received }) => {
         const profile = profileOf(tool.slug, tool.name);
         const style = styleOf(styles, tool.slug);
+        const status = uploadStatus(received, now);
         const hasData = tokens !== undefined && (tokens.totalTokens > 0 || tokens.sessions > 0);
         return (
           <Link key={tool.slug} href={toolPageHref(tool.slug, period)} data-tool={tool.slug} className={`au-card ${style.className} ${hasData ? "" : "au-card-idle"}`}>
@@ -55,6 +58,11 @@ export function ToolCards({ cards, period, styles }: { cards: ToolCardData[]; pe
             </span>
             <span className="au-card-name">{profile.name}</span>
             {profile.tagline === "" ? null : <span className="au-card-tagline">{profile.tagline}</span>}
+            <span className="au-card-status">
+              <span className={`status-dot${status.tone === "on" ? " status-dot-on" : status.tone === "warn" ? " status-dot-warn" : ""}`} aria-hidden="true" />
+              {status.label}
+              {received === undefined ? null : <span className="muted"> · uploaded {formatAgo(received, now)}</span>}
+            </span>
             {hasData ? (
               <dl className="au-card-stats">
                 <div>

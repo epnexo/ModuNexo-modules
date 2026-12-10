@@ -76,3 +76,12 @@ export function formatAgo(moment: Date, now: Date): string {
   const days = Math.floor(hours / 24);
   return `${days} ${days === 1 ? "day" : "days"} ago`;
 }
+
+/** Whether a CLI is sending now: Live within five minutes of its last upload, a warning after two days without one. */
+export function uploadStatus(received: Date | undefined, now: Date): { tone: "on" | "warn" | "idle"; label: string } {
+  if (received === undefined) return { tone: "idle", label: "No recent upload" };
+  const age = now.getTime() - received.getTime();
+  if (age < 5 * 60_000) return { tone: "on", label: "Live" };
+  if (age > 2 * 86_400_000) return { tone: "warn", label: "No recent upload" };
+  return { tone: "idle", label: "Idle" };
+}

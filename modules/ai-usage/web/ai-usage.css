@@ -865,4 +865,61 @@
   opacity: 0.55;
   transition: opacity 120ms ease-out;
 }
+
+.au .au-card-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-small);
+}
+
+.au .au-compare {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.au .au-compare h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.au .au-compare-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.au .au-compare-row {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) 4.5rem;
+  align-items: center;
+  gap: 8px;
+}
+
+.au .au-compare-bar {
+  display: flex;
+  height: 14px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--wash);
+}
+
+.au .au-compare-in {
+  background: var(--tool, var(--series-total));
+  opacity: 0.55;
+}
+
+.au .au-compare-out {
+  background: var(--tool, var(--series-total));
+}
+
+.au .au-compare-note {
+  margin: 0;
+  font-size: var(--text-small);
+}
 }

@@ -5,6 +5,7 @@ import { PAGE_PATH, PERIOD_LABELS } from "./filters.ts";
 import { estimateCost } from "./metrics.ts";
 import { loadOverview, type OverviewData } from "./data.ts";
 import { ByToolTable, CumulativeTokens, DailyCharts, EmptyState, Headline, Notice, RecentSessions, UsageHours, toolStyles, type CostView } from "./components.tsx";
+import { ToolCompare } from "./tool-compare.tsx";
 import { LastReceived, PeriodBar, Projects, ToolCards, ToolTabs, TopSkills, TopTools, Unavailable } from "./panels.tsx";
 import { mergeSkills, toolPageHref, toolTabs } from "./tools.ts";
 import "./ai-usage.css";
@@ -49,7 +50,7 @@ export default async function AiUsagePage({ searchParams }: { searchParams: Sear
   const from = since ?? daily[0]?.day ?? today;
   const hasUsage = summary.sessions > 0 || summary.totalTokens > 0;
   const withData = tools.filter((tool) => daily.some((row) => row.tool === tool.slug));
-  const cards = tools.map((tool) => ({ tool, tokens: byTool.find((row) => row.tool === tool.slug), activity: activity.find((row) => row.tool === tool.slug) }));
+  const cards = tools.map((tool) => ({ tool, tokens: byTool.find((row) => row.tool === tool.slug), activity: activity.find((row) => row.tool === tool.slug), received: data.received.find((row) => row.tool === tool.slug)?.receivedAt }));
 
   return (
     <div className="au">
@@ -68,12 +69,13 @@ export default async function AiUsagePage({ searchParams }: { searchParams: Sear
         {!hasUsage ? (
           <>
             <EmptyState periodLabel={PERIOD_LABELS[filters.period]} toolName={null} sendCommand={data.sendCommand} />
-            <ToolCards cards={cards} period={filters.period} styles={styles} />
+            <ToolCards cards={cards} period={filters.period} styles={styles} now={data.now} />
           </>
         ) : (
           <>
             <Headline summary={summary} cost={cost} />
-            <ToolCards cards={cards} period={filters.period} styles={styles} />
+            <ToolCards cards={cards} period={filters.period} styles={styles} now={data.now} />
+            <ToolCompare rows={cards} styles={styles} />
             <DailyCharts daily={daily} tools={withData.length > 0 ? withData : tools} styles={styles} from={from} to={today} grain={data.grain} filters={filters} path={PAGE_PATH} />
             <div className="au-pair">
               <TopSkills skills={mergeSkills(skills, 10)} />
