@@ -45,6 +45,8 @@ export interface ToolRow extends TokenCounters {
   tool: string;
   name: string;
   sessions: number;
+  /** One per usage event, which is one per model response. */
+  requests: number;
   activeDays: number;
 }
 
@@ -153,6 +155,7 @@ export async function getByTool(db: Queryable, filter: QueryFilter): Promise<Too
   const { rows } = await db.query(
     `select t.slug as tool, t.name, ${COUNTER_SUMS},
             count(distinct e.session_id) as sessions,
+            count(*) as requests,
             count(distinct (e.occurred_at at time zone 'UTC')::date) as active_days
        from ai_usage.usage_events e
        join ai_usage.tools t on t.id = e.tool_id
@@ -166,6 +169,7 @@ export async function getByTool(db: Queryable, filter: QueryFilter): Promise<Too
     name: String(row.name),
     ...counters(row),
     sessions: required(row.sessions),
+    requests: required(row.requests),
     activeDays: required(row.active_days),
   }));
 }

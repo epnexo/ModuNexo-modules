@@ -1,5 +1,5 @@
 import { NOT_AVAILABLE, formatCompact, formatPercent } from "./format.ts";
-import { styleOf, type ToolStyle } from "./components.tsx";
+import { styleOf, type CostView, type ToolStyle } from "./components.tsx";
 import { profileOf } from "./tools.ts";
 import type { ToolInfo, ToolRow } from "./queries.ts";
 
@@ -10,15 +10,17 @@ export interface CompareRow {
 
 /**
  * How much each CLI consumed in the period: a bar of input against output, scaled to the busiest CLI, and the numbers
- * that can be compared fairly (tokens per session, share of output). It compares consumption, not the quality of the
+ * that can be compared fairly (tokens per request, share of output, estimated cost when prices are set). It compares consumption, not the quality of the
  * result: each CLI is used for different work.
  */
-export function ToolCompare({ rows, styles }: { rows: CompareRow[]; styles: Map<string, ToolStyle> }) {
+export function ToolCompare({ rows, styles, cost }: { rows: CompareRow[]; styles: Map<string, ToolStyle>; cost: CostView }) {
   const used = rows.filter((row): row is { tool: ToolInfo; tokens: ToolRow } => row.tokens !== undefined && row.tokens.totalTokens > 0);
   if (used.length < 2) return null;
   const busiest = Math.max(...used.map((row) => row.tokens.totalTokens));
-  const perSession = (row: ToolRow) => (row.sessions > 0 ? row.totalTokens / row.sessions : null);
-  const lowest = Math.min(...used.map((row) => perSession(row.tokens) ?? Infinity));
+  const perRequest = (row: ToolRow) => (row.requests > 0 ? row.totalTokens / row.requests : null);
+  const lowest = Math.min(...used.map((row) => perRequest(row.tokens) ?? Infinity));
+  const dollars = (slug: string) => (cost.hasPrices ? (cost.estimate.byTool.get(slug) ?? null) : null);
+  const money = (value: number) => `$${value.toFixed(2)}`;
   const sorted = [...used].sort((a, b) => b.tokens.totalTokens - a.tokens.totalTokens);
   return (
     <section className="au-compare card card-raised" aria-labelledby="au-compare-heading">
@@ -47,21 +49,24 @@ export function ToolCompare({ rows, styles }: { rows: CompareRow[]; styles: Map<
           <thead>
             <tr>
               <th scope="col">CLI</th>
-              <th scope="col">Tokens per session</th>
+              <th scope="col">Tokens per request</th>
               <th scope="col">Output share</th>
+              {cost.hasPrices ? <th scope="col">Estimated cost</th> : null}
             </tr>
           </thead>
           <tbody>
             {sorted.map(({ tool, tokens }) => {
-              const each = perSession(tokens);
+              const each = perRequest(tokens);
+              const spent = dollars(tool.slug);
               const split = tokens.inputTokens !== null && tokens.outputTokens !== null && tokens.inputTokens + tokens.outputTokens > 0 ? tokens.outputTokens / (tokens.inputTokens + tokens.outputTokens) : null;
               return (
                 <tr key={tool.slug}>
                   <th scope="row">
-                    {profileOf(tool.slug, tool.name).name} {each !== null && each === lowest ? <span className="badge badge-success">Fewest tokens per session</span> : null}
+                    {profileOf(tool.slug, tool.name).name} {each !== null && each === lowest ? <span className="badge badge-success">Fewest tokens per request</span> : null}
                   </th>
                   <td data-numeric>{each === null ? NOT_AVAILABLE : formatCompact(each)}</td>
                   <td data-numeric>{split === null ? NOT_AVAILABLE : formatPercent(split)}</td>
+                  {cost.hasPrices ? <td data-numeric>{spent === null ? NOT_AVAILABLE : money(spent)}</td> : null}
                 </tr>
               );
             })}

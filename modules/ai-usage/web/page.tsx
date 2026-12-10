@@ -75,7 +75,7 @@ export default async function AiUsagePage({ searchParams }: { searchParams: Sear
           <>
             <Headline summary={summary} cost={cost} />
             <ToolCards cards={cards} period={filters.period} styles={styles} now={data.now} />
-            <ToolCompare rows={cards} styles={styles} />
+            <ToolCompare rows={cards} styles={styles} cost={cost} />
             <DailyCharts daily={daily} tools={withData.length > 0 ? withData : tools} styles={styles} from={from} to={today} grain={data.grain} filters={filters} path={PAGE_PATH} />
             <div className="au-pair">
               <TopSkills skills={mergeSkills(skills, 10)} />
