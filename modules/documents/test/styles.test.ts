@@ -36,7 +36,7 @@ test("the pages use the platform's components, not the names the module used to 
 test("the page bar no longer injects a stylesheet of its own: the css is imported by the pages", () => {
   const html = renderToStaticMarkup(PageBar({ title: "Documents", current: "documents" }));
   assert.doesNotMatch(html, /<style/);
-  assert.match(html, /class="dc-bar"/);
+  assert.match(html, /class="page-header dc-bar"/);
   assert.match(html, /class="seg"/);
 });
 
