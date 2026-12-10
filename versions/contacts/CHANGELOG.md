@@ -1,5 +1,11 @@
 # contacts
 
+## 0.4.0 - 2026-12-10
+
+- The page has a header with the search, four summary figures (contacts, open leads, their value, and open leads not moved for 7 days) and the contacts in a table with initials avatars; the detail stays beside it.
+- Needs the platform release that adds the shared page kit (`page-header`, `kpi`, `avatar`): install the platform first.
+- No migration.
+
 ## 0.2.1 - 2026-10-23
 
 - Reports to the dashboard: the number of contacts, of open leads and their value, and an alert for open leads not moved for 7 days. Needs a platform with SDK 0.1.1 or later (the optional `dashboard` field of the manifest).

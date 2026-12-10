@@ -1,5 +1,11 @@
 # documents
 
+## 0.6.1 - 2026-12-10
+
+- Its page bar uses the platform's `page-header` class instead of its own copy of the layout rules.
+- Needs the platform release that adds the shared page kit (`page-header`, `kpi`, `avatar`): install the platform first.
+- No migration.
+
 ## 0.6.0 - 2026-11-24
 
 - The first module to offer actions to an agent over MCP (platform `^0.1.5`): `find_templates` and `count_documents` read at once; `archive_template` is proposed by the agent and archives the template only after a person with `documents.write` approves it in the platform. The new job `archive_template` does the archiving and is safe to run twice.
