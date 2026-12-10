@@ -25,6 +25,16 @@ export function ToolCompare({ rows, styles, cost }: { rows: CompareRow[]; styles
   return (
     <section className="au-compare card card-raised" aria-labelledby="au-compare-heading">
       <h2 id="au-compare-heading">Token consumption by CLI</h2>
+      <p className="au-compare-legend muted">
+        <span>
+          <span className="au-compare-key au-compare-key-in" aria-hidden="true" />
+          Input
+        </span>
+        <span>
+          <span className="au-compare-key" aria-hidden="true" />
+          Output
+        </span>
+      </p>
       <ul className="au-compare-list">
         {sorted.map(({ tool, tokens }) => {
           const input = tokens.inputTokens;

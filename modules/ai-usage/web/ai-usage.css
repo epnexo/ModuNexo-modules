@@ -617,7 +617,7 @@
 /* One card per CLI. The tool color (--tool) comes from the au-tN class on the card. */
 .au-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
   gap: var(--grid-gap);
 }
 
@@ -916,6 +916,26 @@
 
 .au .au-compare-out {
   background: var(--tool, var(--series-total));
+}
+
+.au .au-compare-legend {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  font-size: var(--text-small);
+}
+
+.au .au-compare-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: var(--series-total);
+}
+
+.au .au-compare-key-in {
+  opacity: 0.55;
 }
 
 .au .au-compare-note {
