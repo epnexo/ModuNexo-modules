@@ -9,7 +9,7 @@ export function Bar({ title, subtitle, children }: { title: string; subtitle?: s
         <h1>{title}</h1>
         {subtitle === undefined ? null : <p className="obs-sub">{subtitle}</p>}
       </div>
-      {children === undefined ? null : <div className="obs-tools">{children}</div>}
+      {children === undefined ? null : <div className="page-header-tools">{children}</div>}
     </header>
   );
 }

@@ -26,9 +26,10 @@ describe("the fleet view", () => {
 
   it("summarises the fleet and links each host", () => {
     const html = render(FleetView, { fleet, now });
-    assert.match(html, /Hosts online<\/dt><dd class="stat-value">1 \/ 2/);
-    assert.match(html, /Alerts firing<\/dt><dd class="stat-value">1</);
-    assert.match(html, /Fullest disk<\/dt><dd class="stat-value">91%/);
+    assert.match(html, /class="kpi-grid"/);
+    assert.match(html, /Hosts online<\/p><p class="kpi-value">1 \/ 2</);
+    assert.match(html, /Alerts firing<\/p><p class="kpi-value">1</);
+    assert.match(html, /Fullest disk<\/p><p class="kpi-value">91%/);
     assert.match(html, /href="\/observability\/collector\/vps-home"/);
     assert.match(html, /badge badge-success">Online/);
     assert.match(html, /badge badge-danger">Offline/);

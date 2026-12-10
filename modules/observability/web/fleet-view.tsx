@@ -2,6 +2,7 @@ import { ago, formatMetric, metricLabel, toneOf } from "../lib/format.ts";
 import type { FleetRow } from "../lib/queries.ts";
 import { sparkPoints } from "../lib/spark.ts";
 import LiveRefresh from "./live-refresh.tsx";
+import { FleetKpi, type KpiTone } from "./fleet-kpis.tsx";
 import { Bar, StatusBadge, SubNav, withVar } from "./shell.tsx";
 
 const GAUGES = ["cpuPercent", "memUsedPercent", "diskUsedPercent"] as const;
@@ -45,7 +46,7 @@ export default function FleetView({ fleet, now }: { fleet: FleetRow[]; now: numb
   const worst = (metric: string) => fleet.reduce<number | null>((max, host) => (host.metrics[metric] === undefined ? max : Math.max(max ?? 0, host.metrics[metric]!)), null);
   const disk = worst("diskUsedPercent");
   const temp = worst("tempCelsius");
-  const tone = (metric: string, value: number | null) => (value === null ? undefined : withVar("--stat-tone", toneOf(metric, value) === "danger" ? "var(--danger)" : toneOf(metric, value) === "warning" ? "var(--warning)" : "var(--success)"));
+  const tone = (metric: string, value: number | null): KpiTone => (value === null ? undefined : toneOf(metric, value) === "danger" ? "danger" : toneOf(metric, value) === "warning" ? "warning" : "success");
   return (
     <>
       <Bar title="Observability" subtitle="Where the fleet stands now and what went wrong. The live detail is in Grafana; this page keeps the history and the alerts.">
@@ -53,12 +54,12 @@ export default function FleetView({ fleet, now }: { fleet: FleetRow[]; now: numb
         <SubNav current="fleet" firing={firing} />
       </Bar>
       {firing > 0 ? <div className="notice notice-error" role="alert"><strong>{firing} {firing === 1 ? "alert is" : "alerts are"} firing.</strong> <a href="/observability/alerts">See which hosts and why.</a></div> : null}
-      <dl className="stats" aria-label="Fleet summary">
-        <div className="stat" style={withVar("--stat-tone", online === fleet.length && fleet.length > 0 ? "var(--success)" : "var(--warning)")}><dt className="stat-label">Hosts online</dt><dd className="stat-value">{online} / {fleet.length}</dd></div>
-        <div className="stat" style={withVar("--stat-tone", firing > 0 ? "var(--danger)" : "var(--success)")}><dt className="stat-label">Alerts firing</dt><dd className="stat-value">{firing}</dd></div>
-        <div className="stat" style={tone("diskUsedPercent", disk)}><dt className="stat-label">Fullest disk</dt><dd className="stat-value">{disk === null ? "—" : formatMetric("diskUsedPercent", disk)}</dd></div>
-        <div className="stat" style={tone("tempCelsius", temp)}><dt className="stat-label">Hottest host</dt><dd className="stat-value">{temp === null ? "—" : formatMetric("tempCelsius", temp)}</dd></div>
-      </dl>
+      <div className="kpi-grid" aria-label="Fleet summary">
+        <FleetKpi icon="hosts" label="Hosts online" value={`${online} / ${fleet.length}`} sub={fleet.length === 0 ? "none reporting yet" : `${fleet.length - online} offline`} tone={online === fleet.length && fleet.length > 0 ? "success" : "warning"} ring={fleet.length === 0 ? null : Math.round((online / fleet.length) * 100)} />
+        <FleetKpi icon="alerts" label="Alerts firing" value={String(firing)} sub={firing > 0 ? "need a look" : "all clear"} tone={firing > 0 ? "danger" : "success"} />
+        <FleetKpi icon="disk" label="Fullest disk" value={disk === null ? "—" : formatMetric("diskUsedPercent", disk)} sub="highest across hosts" tone={tone("diskUsedPercent", disk)} />
+        <FleetKpi icon="heat" label="Hottest host" value={temp === null ? "—" : formatMetric("tempCelsius", temp)} sub="highest across hosts" tone={tone("tempCelsius", temp)} />
+      </div>
       <section className="obs-section" aria-labelledby="hosts-heading">
         <h2 id="hosts-heading">Hosts</h2>
         {fleet.length === 0 ? (

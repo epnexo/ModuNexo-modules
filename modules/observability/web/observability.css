@@ -22,13 +22,6 @@
   color: var(--muted-foreground);
 }
 
-.obs-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--card-gap);
-}
-
 .obs-section {
   display: flex;
   flex-direction: column;
@@ -429,5 +422,9 @@
     grid-column: 1 / -1;
     text-align: left;
   }
+}
+
+.obs-kpi-text {
+  min-width: 0;
 }
 }
