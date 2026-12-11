@@ -2,6 +2,7 @@
 
 ## 0.4.0 - 2026-12-10
 
+- **Breaking** (from 0.3.0, which was never released on its own): `GET /svc/contacts/contact` is gone; look a single contact up at `GET /svc/contacts/contacts/lookup`. The inbox module calls the new path since 0.3.2, so upgrade the two together.
 - The page has a header with the search, four summary figures (contacts, open leads, their value, and open leads not moved for 7 days) and the contacts in a table with initials avatars; the detail stays beside it.
 - Needs the platform release that adds the shared page kit (`page-header`, `kpi`, `avatar`): install the platform first.
 - No migration.
